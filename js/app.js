@@ -24,8 +24,11 @@ function linkWhats(texto) {
   return `https://wa.me/${LOJA.whatsapp}?text=${encodeURIComponent(texto)}`;
 }
 
+// perfume ainda sem preço cadastrado (preco: 0) vai na mensagem como "preço a consultar"
+const precoMensagem = (valor, preco) => (preco > 0 ? real(valor) : "preço a consultar");
+
 function linkWhatsProduto(p) {
-  return linkWhats(`Olá, Ana B! Vi no site e tenho interesse:\n• ${p.nome} (${p.marca}) — ${real(p.preco)}\nAinda tem disponível?`);
+  return linkWhats(`Olá, Ana B! Vi no site e tenho interesse:\n• ${p.nome} (${p.marca}) — ${precoMensagem(p.preco, p.preco)}\nAinda tem disponível?`);
 }
 
 // protege o HTML: um nome com aspas ou < > (ex: Perfume "Sweet") não quebra a página
@@ -41,13 +44,6 @@ function fotoProduto(p) {
     : FOTO_PADRAO;
 }
 
-// coloca a foto de fundo pelo JavaScript (e não com style="" no HTML),
-// assim a política de segurança (CSP) pode bloquear estilos escritos dentro da página
-function aplicarFundos(raiz) {
-  raiz.querySelectorAll("[data-fundo]").forEach((el) => {
-    el.style.backgroundImage = `url("${encodeURI(el.dataset.fundo)}")`;
-  });
-}
 
 // foto que não carrega (caminho errado, arquivo apagado) vira o desenho padrão
 document.addEventListener("error", (e) => {
@@ -104,9 +100,9 @@ let timerBanner;
 
 function montarBanners() {
   $("#bannerSlides").innerHTML = BANNERS.map((b, i) => `
-    <a href="#vitrine" class="banner-slide ${i === 0 ? "ativo" : ""}" data-cat="${esc(b.categoria || "todos")}"
-       data-fundo="${esc(b.imagem)}">
+    <a href="#vitrine" class="banner-slide ${i === 0 ? "ativo" : ""}" data-cat="${esc(b.categoria || "todos")}">
       <div class="container banner-conteudo">
+        <span class="banner-foto"${b.produto ? ` data-espiar="${Number(b.produto)}"` : ""}><img src="${esc(b.imagem)}" alt=""${i === 0 ? ' fetchpriority="high"' : ""}></span>
         <div class="banner-texto">
           <span class="banner-tag">${esc(b.tag)}</span>
           ${i === 0 ? `<h1>${esc(b.titulo)}</h1>` : `<h2 class="banner-titulo">${esc(b.titulo)}</h2>`}
@@ -115,7 +111,6 @@ function montarBanners() {
         </div>
       </div>
     </a>`).join("");
-  aplicarFundos($("#bannerSlides"));
   $("#bannerPontos").innerHTML = BANNERS.map((_, i) =>
     `<button class="${i === 0 ? "ativo" : ""}" data-banner="${i}" aria-label="Banner ${i + 1}"${i === 0 ? ' aria-current="true"' : ""}></button>`).join("");
   reiniciarBanner();
@@ -249,20 +244,21 @@ function montarMenu() {
     `<a href="#vitrine" data-cat="todos" class="so-celular">Todos os produtos</a>` +
     itens.map(([k, c]) => `<a href="#vitrine" data-cat="${k}">${esc(c.nome)}</a>`).join("") +
     `<a href="#" data-whats class="so-celular menu-extra">${icone("whatsapp")} Falar no WhatsApp</a>` +
-    `<a href="${esc(LOJA.instagram)}" target="_blank" rel="noopener" class="so-celular menu-extra">${icone("instagram")} Instagram</a>`;
+    LOJA.lojas.map((l) =>
+      `<a href="${esc(l.instagram)}" target="_blank" rel="noopener" class="so-celular menu-extra">${icone("instagram")} Instagram ${esc(l.cidade)}</a>`).join("");
   $("#rodapeCategorias").innerHTML = itens.map(([k, c]) => `<a href="#vitrine" data-cat="${k}">${esc(c.nome)}</a>`).join("");
 }
 
 function montarMiniBanners() {
   $("#miniBanners").innerHTML = MINI_BANNERS.map((b) => `
-    <a href="#vitrine" class="mini-banner" data-cat="${esc(b.categoria)}" data-fundo="${esc(b.imagem)}">
+    <a href="#vitrine" class="mini-banner" data-cat="${esc(b.categoria)}">
+      <span class="mini-banner-foto"><img src="${esc(b.imagem)}" alt="" loading="lazy"></span>
       <div>
         <strong>${esc(b.titulo)}</strong>
         <span>${esc(b.texto)}</span>
         <em>Confira ${icone("seta")}</em>
       </div>
     </a>`).join("");
-  aplicarFundos($("#miniBanners"));
 }
 
 function montarCategorias() {
@@ -321,7 +317,37 @@ function ativarCarrosseis() {
     window.addEventListener("resize", atualizarSetas);
     window.addEventListener("load", atualizarSetas);
     atualizarSetas();
+    passarSozinho(lista);
   });
+}
+
+// ---------- Vitrines passando sozinhas ----------
+// anda um perfume a cada 3,5 s; no fim volta ao começo.
+// Para enquanto a pessoa está com o mouse em cima, tocando na tela ou usando o Tab,
+// e quando a vitrine não está aparecendo na tela.
+function passarSozinho(lista) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let parado = false, visivel = false, retomar;
+  const andar = () => {
+    if (parado || !visivel || document.hidden) return;
+    const fim = lista.scrollWidth - lista.clientWidth - 2;
+    if (fim <= 0) return;
+    const cartao = lista.querySelector(".produto");
+    const passo = cartao ? cartao.getBoundingClientRect().width + parseFloat(getComputedStyle(lista).columnGap || 0) : lista.clientWidth;
+    if (lista.scrollLeft >= fim) lista.scrollTo({ left: 0, behavior: "smooth" });
+    else lista.scrollBy({ left: passo, behavior: "smooth" });
+  };
+  setInterval(andar, 3500);
+  const parar = () => { parado = true; clearTimeout(retomar); };
+  const voltar = (ms) => { clearTimeout(retomar); retomar = setTimeout(() => { parado = false; }, ms); };
+  const area = lista.closest("[data-carrossel]");
+  area.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") parar(); });
+  area.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") voltar(0); });
+  area.addEventListener("touchstart", parar, { passive: true });
+  area.addEventListener("touchend", () => voltar(6000), { passive: true });
+  area.addEventListener("focusin", parar);
+  area.addEventListener("focusout", (e) => { if (!area.contains(e.relatedTarget)) voltar(0); });
+  new IntersectionObserver(([e]) => { visivel = e.isIntersecting; }, { threshold: 0.4 }).observe(lista);
 }
 
 // ---------- Sacola (pedido vai para o WhatsApp) ----------
@@ -387,9 +413,11 @@ function finalizar() {
     "Olá, Ana B! Quero fazer um pedido:",
     ...(nome ? [`Nome: ${nome}`] : []),
     "",
-    ...itens.map((i) => `• ${i.qtd}x ${i.nome} — ${real(i.qtd * i.preco)}`),
+    ...itens.map((i) => `• ${i.qtd}x ${i.nome} — ${precoMensagem(i.qtd * i.preco, i.preco)}`),
     "",
-    `Total: ${real(total)}`,
+    itens.some((i) => !(i.preco > 0))
+      ? `Total: ${real(total)} + itens com preço a consultar`
+      : `Total: ${real(total)}`,
     `Forma: ${entrega}`,
     ...(entrega === "Entrega" ? [`Endereço: ${endereco || "vou informar aqui na conversa"}`] : [])
   ];
@@ -472,7 +500,8 @@ document.addEventListener("click", (e) => {
   if (banner) return irParaBanner(Number(banner.dataset.banner));
 
   const esp = alvo("[data-espiar]");
-  if (esp) return espiar(Number(esp.dataset.espiar));
+  // preventDefault: a foto do banner fica dentro de um link; sem isso a página também rolaria até a vitrine
+  if (esp) { e.preventDefault(); return espiar(Number(esp.dataset.espiar)); }
 
   const add = alvo("[data-add]");
   if (add) return adicionar(Number(add.dataset.add));
@@ -637,8 +666,11 @@ $$("[data-whats]").forEach((a) => {
   a.target = "_blank";
   a.rel = "noopener";
 });
-["#linkInstagramTopo", "#linkInstagramNews", "#linkInstagramRodape"].forEach((s) => ($(s).href = LOJA.instagram));
-$("#linkInstagramNews").innerHTML = `${icone("instagram")} Seguir ${esc(LOJA.instagramNome)}`;
+// um botão "Seguir" e uma linha no rodapé para o Instagram de cada loja
+$("#instagramLojas").innerHTML = LOJA.lojas.map((l) =>
+  `<a href="${esc(l.instagram)}" class="btn btn-branco" target="_blank" rel="noopener">${icone("instagram")} ${esc(l.cidade)}: ${esc(l.instagramNome)}</a>`).join("");
+$("#instagramRodape").innerHTML = LOJA.lojas.map((l) =>
+  `<a href="${esc(l.instagram)}" class="rodape-linha" target="_blank" rel="noopener">${icone("instagram")} <span>${esc(l.cidade)}: ${esc(l.instagramNome)}</span></a>`).join("");
 $("#telefoneRodape").textContent = LOJA.telefoneVisivel;
 $("#horarioRodape").textContent = LOJA.horario;
 $("#enderecoRodape").textContent = LOJA.endereco ? `${LOJA.endereco} · ${LOJA.cidade}` : LOJA.cidade;

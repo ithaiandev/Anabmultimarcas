@@ -6,14 +6,14 @@
   <!-- Segurança: só deixa rodar scripts, estilos, fontes e imagens das origens abaixo -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>Ana B Multimarcas | Perfumes, Maquiagem e Cosméticos em Barreirinhas - MA</title>
-  <meta name="description" content="Perfumes, kits, maquiagem, cabelos, corpo e banho e joias com os melhores preços da região. Loja física em Barreirinhas - MA e online, entregamos em Chapadinha, Tutoia, São Luís, Brejo e Parnaíba.">
+  <title>Ana B Multimarcas | Perfumes Árabes em Barreirinhas e Paulino Neves - MA</title>
+  <meta name="description" content="Perfumes árabes originais (Lattafa, Armaf, Al Wataniah, Maison Alhambra) com os melhores preços da região. Lojas em Barreirinhas e Paulino Neves - MA, pedidos pelo WhatsApp.">
   <meta name="theme-color" content="#000000">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:site_name" content="Ana B Multimarcas">
-  <meta property="og:title" content="Ana B Multimarcas | Perfumaria e Cosméticos">
-  <meta property="og:description" content="Perfumes, kits, maquiagem e muito mais com os melhores preços da região. Peça pelo WhatsApp!">
+  <meta property="og:title" content="Ana B Multimarcas | Perfumes Árabes em Barreirinhas e Paulino Neves">
+  <meta property="og:description" content="Perfumes árabes originais com os melhores preços da região. Peça pelo WhatsApp!">
   <meta property="og:image" content="imagens/logo.jpg">
   <link rel="icon" type="image/png" href="imagens/logo-frasco.png">
   <link rel="apple-touch-icon" href="imagens/logo.jpg">
@@ -22,7 +22,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <!-- a foto do 1º banner é a maior coisa da tela: começa a baixar já, antes do JavaScript -->
-  <link rel="preload" as="image" href="imagens/banners/banner-1.jpg" fetchpriority="high">
+  <link rel="preload" as="image" href="imagens/banners/asad-black.png" fetchpriority="high">
 </head>
 <body>
   <noscript>
@@ -56,7 +56,7 @@
             <span class="acao-icone"><i data-i="whatsapp"></i></span>
             <span class="acao-texto"><small>Atendimento</small><strong>WhatsApp</strong></span>
           </a>
-          <a href="#" class="acao" id="linkInstagramTopo" target="_blank" rel="noopener">
+          <a href="#instagram" class="acao">
             <span class="acao-icone"><i data-i="instagram"></i></span>
             <span class="acao-texto"><small>Siga a gente</small><strong>Instagram</strong></span>
           </a>
@@ -135,7 +135,7 @@
   </main>
 
   <!-- ===================== INSTAGRAM ===================== -->
-  <section class="news-instagram">
+  <section class="news-instagram" id="instagram">
     <div class="container news-inner">
       <div class="news-texto">
         <span class="news-icone"><i data-i="instagram"></i></span>
@@ -144,7 +144,7 @@
           <p>Seja sempre a primeira pessoa a ver nossas novidades e promoções!</p>
         </div>
       </div>
-      <a href="#" class="btn btn-branco" id="linkInstagramNews" target="_blank" rel="noopener"></a>
+      <div class="news-botoes" id="instagramLojas"></div>
     </div>
   </section>
 
@@ -165,8 +165,9 @@
         <p class="rodape-linha"><i data-i="relogio"></i> <span id="horarioRodape"></span></p>
         <p class="rodape-linha"><i data-i="local"></i> <span id="enderecoRodape"></span></p>
         <p class="rodape-linha"><i data-i="caminhao"></i> <span id="entregasRodape"></span></p>
+        <div id="instagramRodape"></div>
         <div class="redes">
-          <a href="#" id="linkInstagramRodape" target="_blank" rel="noopener" aria-label="Instagram"><i data-i="instagram"></i></a>
+
           <a href="#" data-whats aria-label="WhatsApp"><i data-i="whatsapp"></i></a>
         </div>
       </div>
@@ -183,7 +184,7 @@
     </div>
     <div class="rodape-copy">
       <div class="container">
-        <p>© <span id="ano">2026</span> Ana B Multimarcas · Perfumaria e Cosméticos · Barreirinhas - MA</p>
+        <p>© <span id="ano">2026</span> Ana B Multimarcas · Perfumaria e Cosméticos · Barreirinhas e Paulino Neves - MA</p>
       </div>
     </div>
   </footer>

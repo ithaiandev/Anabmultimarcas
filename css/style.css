@@ -82,7 +82,7 @@ ul { list-style: none; }
 .sugestao { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--borda); }
 .sugestao:hover, .sugestao.ativa { background: var(--cor-clara); }
 .sugestao-foto { width: 46px; height: 46px; border-radius: 8px; overflow: hidden; flex-shrink: 0; background: var(--cinza-fundo); }
-.sugestao-foto img { width: 100%; height: 100%; object-fit: cover; }
+.sugestao-foto img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
 .sugestao-foto .foto-padrao .ico { width: 55%; height: 55%; }
 .sugestao-texto { flex: 1; font-size: 13px; font-weight: 600; line-height: 1.3; }
 .sugestao-texto small { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--texto-suave); font-weight: 700; }
@@ -154,16 +154,18 @@ ul { list-style: none; }
    BANNER GRANDE
    ============================================================ */
 .banner-full { position: relative; overflow: hidden; background: var(--preto); }
-.banner-slide { display: none; position: relative; min-height: 440px; background-size: cover; background-position: center; color: #fff; }
-.banner-slide::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(13,11,11,.82) 0%, rgba(13,11,11,.55) 45%, rgba(13,11,11,.05) 100%); }
+.banner-slide { display: none; position: relative; min-height: 440px; color: #fff; background: radial-gradient(circle at 78% 50%, rgba(217,169,154,.30) 0%, rgba(217,169,154,0) 55%), var(--preto); }
 .banner-slide.ativo { display: block; animation: aparecer .6s ease; }
 @keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
-.banner-conteudo { position: relative; display: flex; align-items: center; min-height: 440px; padding-top: 40px; padding-bottom: 56px; }
-.banner-texto { max-width: 560px; }
-.banner-titulo { font-family: var(--fonte-titulo); font-size: clamp(38px, 5.5vw, 62px); line-height: 1.05; font-weight: 600; margin-bottom: 14px; }
+.banner-conteudo { position: relative; display: grid; grid-template-columns: 1fr minmax(0, 340px); align-items: center; gap: 40px; min-height: 440px; padding-top: 40px; padding-bottom: 56px; }
+/* foto do perfume inteira (sem cortar nem esticar), num quadro branco */
+.banner-foto { order: 2; position: relative; display: block; width: 100%; aspect-ratio: 1; }
+.banner-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 1px rgba(0,0,0,.95)) drop-shadow(0 0 3px rgba(0,0,0,.85)) drop-shadow(0 0 8px rgba(0,0,0,.6)) drop-shadow(0 18px 30px rgba(0,0,0,.55)); }
+.banner-texto { max-width: 680px; }
+.banner-titulo { font-family: var(--fonte-titulo); font-size: clamp(38px, 5.5vw, 62px); line-height: 1.05; font-weight: 600; margin-bottom: 14px; text-wrap: balance; }
 @media (min-width: 641px) and (max-width: 1400px) { .banner-conteudo { padding-left: 76px; padding-right: 76px; } }
 .banner-tag { display: inline-block; border: 1px solid var(--rose); color: var(--rose); padding: 5px 14px; border-radius: 999px; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 16px; }
-.banner-texto h1 { font-family: var(--fonte-titulo); font-size: clamp(38px, 5.5vw, 62px); line-height: 1.05; font-weight: 600; margin-bottom: 14px; }
+.banner-texto h1 { font-family: var(--fonte-titulo); font-size: clamp(38px, 5.5vw, 62px); line-height: 1.05; font-weight: 600; margin-bottom: 14px; text-wrap: balance; }
 .banner-texto p { font-size: 16px; margin-bottom: 26px; color: #e8dedb; }
 
 .banner-seta { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.14); color: #fff; display: grid; place-items: center; z-index: 2; transition: background .2s; }
@@ -201,9 +203,9 @@ ul { list-style: none; }
 /* Cartão de produto */
 .produto { background: #fff; border: 1px solid var(--borda); border-radius: var(--raio); overflow: hidden; display: flex; flex-direction: column; transition: box-shadow .25s, border-color .25s; }
 .produto:hover { box-shadow: var(--sombra); border-color: var(--rose-claro); }
-.produto-imagem { position: relative; overflow: hidden; background: var(--cinza-fundo); }
-.produto-foto { display: block; width: 100%; aspect-ratio: 1; }
-.produto-foto img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
+.produto-imagem { position: relative; overflow: hidden; background: #fff; }
+.produto-foto { display: block; width: 100%; aspect-ratio: 1; overflow: hidden; }
+.produto-foto img { width: 100%; height: 100%; object-fit: contain; padding: 6px; transition: transform .4s; }
 @media (hover: hover) { .produto:hover .produto-foto img { transform: scale(1.06); } }
 .foto-padrao { width: 100%; height: 100%; display: grid; place-items: center; color: var(--rose); background: var(--cor-clara); }
 .foto-padrao .ico { width: 40%; height: 40%; stroke-width: 1.2; }
@@ -234,13 +236,15 @@ ul { list-style: none; }
 
 /* Mini banners */
 .mini-banners { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding-top: 36px; }
-.mini-banner { position: relative; display: flex; align-items: flex-end; aspect-ratio: 7 / 5; padding: 18px; border-radius: var(--raio); color: #fff; overflow: hidden; background-size: cover; background-position: center; transition: transform .25s; }
-.mini-banner::before { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(13,11,11,.78) 0%, rgba(13,11,11,.15) 65%); transition: background .25s; }
+.mini-banner { position: relative; display: flex; flex-direction: column; border-radius: var(--raio); color: var(--texto); background: #fff; border: 1px solid var(--borda); overflow: hidden; transition: transform .25s, box-shadow .25s; }
+@media (hover: hover) { .mini-banner:hover { box-shadow: var(--sombra); } }
+.mini-banner-foto { display: block; overflow: hidden; aspect-ratio: 4 / 3; padding: 10px; background: #fff; }
+.mini-banner-foto img { width: 100%; height: 100%; object-fit: contain; }
 @media (hover: hover) { .mini-banner:hover { transform: translateY(-4px); } }
-.mini-banner div { position: relative; }
+.mini-banner div { position: relative; padding: 12px 16px 16px; background: var(--cor-clara); flex: 1; }
 .mini-banner strong { display: block; font-family: var(--fonte-titulo); font-size: 24px; font-weight: 600; line-height: 1.1; }
-.mini-banner span { display: block; font-size: 12.5px; color: #e8dedb; }
-.mini-banner em { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; font-style: normal; font-size: 11.5px; font-weight: 700; text-transform: uppercase; color: var(--rose); }
+.mini-banner div span { display: block; font-size: 12.5px; color: var(--texto-suave); }
+.mini-banner em { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; font-style: normal; font-size: 11.5px; font-weight: 700; text-transform: uppercase; color: var(--cor-principal); }
 .mini-banner em .ico { width: 14px; height: 14px; }
 
 /* Filtros */
@@ -303,7 +307,7 @@ ul { list-style: none; }
 .modal-fechar .ico { width: 20px; height: 20px; }
 .modal-conteudo { display: grid; grid-template-columns: 1fr 1fr; }
 .modal-foto { aspect-ratio: 1; background: var(--cinza-fundo); }
-.modal-foto img { width: 100%; height: 100%; object-fit: cover; }
+.modal-foto img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
 .modal-info { padding: 32px 28px; display: flex; flex-direction: column; gap: 10px; }
 .modal-marca { font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--texto-suave); font-weight: 700; }
 .modal-info h2 { font-size: 22px; font-weight: 800; line-height: 1.3; }
@@ -328,7 +332,7 @@ ul { list-style: none; }
 .sacola-itens { flex: 1; overflow-y: auto; padding: 8px 20px; }
 .sacola-item { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--borda); }
 .sacola-item-foto { width: 68px; height: 68px; border-radius: 8px; overflow: hidden; flex-shrink: 0; background: var(--cinza-fundo); }
-.sacola-item-foto img { width: 100%; height: 100%; object-fit: cover; }
+.sacola-item-foto img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
 .sacola-item-info { display: flex; flex-direction: column; gap: 3px; font-size: 13px; flex: 1; }
 .sacola-item-info > span { color: var(--cor-principal); font-weight: 700; }
 .qtd { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--borda); border-radius: 999px; padding: 3px 6px; align-self: flex-start; margin-top: 4px; }
@@ -377,6 +381,7 @@ ul { list-style: none; }
   .mini-banners { grid-template-columns: repeat(2, 1fr); }
   .rodape-colunas { grid-template-columns: repeat(2, 1fr); }
   .banner-slide, .banner-conteudo { min-height: 380px; }
+  .banner-conteudo { grid-template-columns: 1fr minmax(0, 280px); gap: 28px; }
 }
 
 /* Celular deitado / tela muito baixa */
@@ -384,7 +389,7 @@ ul { list-style: none; }
   .header { position: relative; }
   html { scroll-padding-top: 10px; }
   .banner-slide, .banner-conteudo { min-height: 300px; }
-  .banner-conteudo { padding-top: 24px; padding-bottom: 40px; }
+  .banner-conteudo { padding-top: 24px; padding-bottom: 40px; grid-template-columns: 1fr 220px; }
   .logo img { height: 48px; }
   .header-topo-inner { padding-top: 6px; padding-bottom: 6px; }
   .modal-conteudo { grid-template-columns: 1fr 1.2fr; }
@@ -419,9 +424,10 @@ ul { list-style: none; }
   .regua-grupo { gap: 36px; padding-right: 36px; }
   .regua-trilho { animation-duration: calc(24s * var(--vezes)); }
 
-  .banner-slide, .banner-conteudo { min-height: 330px; }
-  .banner-slide::before { background: linear-gradient(0deg, rgba(13,11,11,.88) 0%, rgba(13,11,11,.45) 100%); }
-  .banner-conteudo { align-items: flex-end; padding-top: 28px; padding-bottom: 48px; }
+  .banner-slide, .banner-conteudo { min-height: 0; }
+  .banner-slide { background: radial-gradient(circle at 50% 22%, rgba(217,169,154,.30) 0%, rgba(217,169,154,0) 55%), var(--preto); }
+  .banner-conteudo { grid-template-columns: 1fr; gap: 18px; padding-top: 20px; padding-bottom: 44px; }
+  .banner-foto { order: 0; width: 230px; justify-self: center; }
   .banner-texto p { font-size: 14px; margin-bottom: 18px; }
   .banner-seta { display: none; }
 
@@ -445,9 +451,9 @@ ul { list-style: none; }
   .categoria-foto { width: 74px; height: 74px; }
 
   .mini-banners { gap: 10px; padding-top: 28px; }
-  .mini-banner { padding: 12px; aspect-ratio: 1; }
+  .mini-banner div { padding: 10px 12px 12px; }
   .mini-banner strong { font-size: 18px; }
-  .mini-banner span { display: none; }
+  .mini-banner div span { display: none; }
 
   .filtros { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; padding-bottom: 6px; scrollbar-width: none; }
   .filtro { flex-shrink: 0; }
@@ -471,3 +477,9 @@ ul { list-style: none; }
   .modal-info { padding: 20px; }
   .modal-info h2 { font-size: 18px; }
 }
+
+/* Instagram das duas lojas */
+.news-botoes { display: flex; gap: 12px; flex-wrap: wrap; }
+.news-botoes .btn { text-transform: none; }
+#instagramRodape { margin-top: 4px; }
+@media (max-width: 600px) { .news-botoes { justify-content: center; } }
