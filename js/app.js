@@ -102,15 +102,21 @@ function montarBanners() {
   $("#bannerSlides").innerHTML = BANNERS.map((b, i) => `
     <a href="#vitrine" class="banner-slide ${i === 0 ? "ativo" : ""}" data-cat="${esc(b.categoria || "todos")}">
       <div class="container banner-conteudo">
-        <span class="banner-foto"${b.produto ? ` data-espiar="${Number(b.produto)}"` : ""}><img src="${esc(b.imagem)}" alt=""${i === 0 ? ' fetchpriority="high"' : ""}></span>
+        <span class="banner-foto perf3d"${b.produto ? ` data-espiar="${Number(b.produto)}"` : ""}>
+          <span class="sh"></span><span class="p" data-img="${esc(b.imagem)}"></span>
+        </span>
         <div class="banner-texto">
-          <span class="banner-tag">${esc(b.tag)}</span>
+          ${b.tag ? `<span class="banner-tag">${esc(b.tag)}</span>` : ""}
           ${i === 0 ? `<h1>${esc(b.titulo)}</h1>` : `<h2 class="banner-titulo">${esc(b.titulo)}</h2>`}
           <p>${esc(b.texto)}</p>
           <span class="btn btn-principal">${esc(b.botao)} ${icone("seta")}</span>
         </div>
       </div>
     </a>`).join("");
+  // a foto vai numa variável CSS pelo JavaScript: um style="" escrito no HTML seria bloqueado pela CSP
+  // (endereço completo: um caminho relativo numa variável seria lido a partir da pasta css/)
+  $$("#bannerSlides .perf3d .p").forEach((p) =>
+    p.style.setProperty("--img", `url("${new URL(p.dataset.img, document.baseURI).href}")`));
   $("#bannerPontos").innerHTML = BANNERS.map((_, i) =>
     `<button class="${i === 0 ? "ativo" : ""}" data-banner="${i}" aria-label="Banner ${i + 1}"${i === 0 ? ' aria-current="true"' : ""}></button>`).join("");
   reiniciarBanner();
@@ -154,8 +160,45 @@ function ativarBanner() {
   // arrastar com o dedo no celular
   let inicioX = null, inicioY = 0, arrastou = false;
   area.addEventListener("touchstart", (e) => {
-    inicioX = e.touches[0].clientX; inicioY = e.touches[0].clientY; arrastou = false;
+    arrastou = false;
+    if (e.target.closest(".perf3d")) { inicioX = null; return; } // no perfume, arrastar gira (não troca de banner)
+    inicioX = e.touches[0].clientX; inicioY = e.touches[0].clientY;
   }, { passive: true });
+
+  // girar o perfume 3D arrastando com o dedo ou o mouse; um toque rápido continua abrindo o perfume
+  area.querySelectorAll(".perf3d").forEach((caixa) => {
+    const p = caixa.querySelector(".p");
+    let x0 = null, ang0 = 0, ang = 0, moveu = false;
+    caixa.addEventListener("pointerdown", (e) => {
+      if (e.button > 0) return;
+      if (e.pointerType === "mouse") e.preventDefault(); // senão o navegador tenta "arrastar o link"
+      x0 = e.clientX; ang0 = ang; moveu = false; arrastou = false;
+      clearInterval(timerBanner);
+    });
+    caixa.addEventListener("pointermove", (e) => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0;
+      if (!moveu && Math.abs(dx) < 6) return;
+      if (!moveu) { moveu = true; caixa.setPointerCapture(e.pointerId); caixa.classList.add("girando"); }
+      ang = Math.max(-60, Math.min(60, ang0 + dx * 0.4));
+      p.style.transform = `rotateY(${ang}deg)`;
+    });
+    const soltar = () => {
+      if (x0 === null) return;
+      x0 = null;
+      if (moveu) {
+        arrastou = true; // o "click" que vem depois de arrastar não abre o perfume
+        ang = 0;
+        caixa.classList.remove("girando");
+        caixa.classList.add("voltando");
+        p.style.transform = "";
+        setTimeout(() => caixa.classList.remove("voltando"), 600);
+      }
+      reiniciarBanner();
+    };
+    caixa.addEventListener("pointerup", soltar);
+    caixa.addEventListener("pointercancel", soltar);
+  });
   area.addEventListener("touchend", (e) => {
     if (inicioX === null) return;
     const dx = e.changedTouches[0].clientX - inicioX;
@@ -269,9 +312,28 @@ function montarCategorias() {
     </a>`).join("");
 }
 
+// novidade/destaque guardam a posição na vitrine (1, 2, 3...); 0 = fora
+function vitrine(campo) {
+  return PRODUTOS.filter((p) => p[campo]).sort((a, b) => Number(a[campo]) - Number(b[campo]));
+}
 function montarVitrines() {
-  $("#novidades").innerHTML = PRODUTOS.filter((p) => p.novidade).map(cartao).join("");
-  $("#recomendados").innerHTML = PRODUTOS.filter((p) => p.destaque).map(cartao).join("");
+  $("#novidades").innerHTML = vitrine("novidade").map(cartao).join("");
+  $("#recomendados").innerHTML = vitrine("destaque").map(cartao).join("");
+}
+
+// "Todos os produtos": perfumes da mesma linha (Sabah, Odyssey, Asad, Bidaya...) não ficam colados.
+// Os que têm preço continuam antes dos que ainda não têm.
+const linhaDoPerfume = (p) => normalizar(p.nome).replace(/^kit\s+/, "").split(/[\s-]+/)[0];
+function espalhar(lista) {
+  const restantes = [...lista], saida = [];
+  while (restantes.length) {
+    const ultimas = saida.slice(-2).map(linhaDoPerfume);
+    const comPreco = restantes[0].preco > 0;
+    let i = restantes.findIndex((p) => (p.preco > 0) === comPreco && !ultimas.includes(linhaDoPerfume(p)));
+    if (i < 0) i = 0;
+    saida.push(restantes.splice(i, 1)[0]);
+  }
+  return saida;
 }
 
 function montarFiltros() {
@@ -287,8 +349,8 @@ function montarFiltros() {
 
 function montarTodos() {
   const temBusca = termoBusca.trim() !== "";
-  const lista = (temBusca ? resultadosBusca(termoBusca) : PRODUTOS)
-    .filter((p) => filtroCategoria === "todos" || p.categoria === filtroCategoria);
+  const lista = espalhar((temBusca ? resultadosBusca(termoBusca) : PRODUTOS)
+    .filter((p) => filtroCategoria === "todos" || p.categoria === filtroCategoria));
   $("#produtos").innerHTML = lista.map(cartao).join("");
   $("#vazio").hidden = lista.length > 0;
 
@@ -374,8 +436,13 @@ function itensSacola() {
   return sacola.map((i) => ({ ...PRODUTOS.find((p) => p.id === i.id), qtd: i.qtd })).filter((i) => i.nome);
 }
 
+// produtos marcados na sacola para remover
+const selecionados = new Set();
+
 function atualizarSacola() {
   const itens = itensSacola();
+  // tira da seleção o que já saiu do pedido
+  [...selecionados].forEach((id) => { if (!sacola.some((i) => i.id === id)) selecionados.delete(id); });
   const qtd = itens.reduce((s, i) => s + i.qtd, 0);
   const total = itens.reduce((s, i) => s + i.qtd * i.preco, 0);
   $("#sacolaQtd").textContent = qtd;
@@ -385,7 +452,10 @@ function atualizarSacola() {
   $("#sacolaTotal").textContent = real(total);
   $("#sacolaItens").innerHTML = itens.length
     ? itens.map((i) => `
-      <div class="sacola-item">
+      <div class="sacola-item${selecionados.has(i.id) ? " marcado" : ""}">
+        <label class="sacola-marcar" title="Selecionar para remover">
+          <input type="checkbox" data-selecionar="${i.id}"${selecionados.has(i.id) ? " checked" : ""} aria-label="Selecionar ${esc(i.nome)} para remover">
+        </label>
         <div class="sacola-item-foto">${fotoProduto(i)}</div>
         <div class="sacola-item-info">
           <strong>${esc(i.nome)}</strong>
@@ -399,7 +469,19 @@ function atualizarSacola() {
       </div>`).join("")
     : `<div class="sacola-vazia">${icone("sacola")}<p>Seu pedido está vazio.<br>Adicione os produtos que você gostou e envie tudo de uma vez pelo WhatsApp!</p></div>`;
   $("#finalizar").disabled = itens.length === 0;
-  $("#esvaziar").hidden = itens.length === 0;
+  $("#esvaziar").hidden = itens.length === 0 || !$("#confirmarEsvaziar").hidden;
+  if (!itens.length) $("#confirmarEsvaziar").hidden = true;
+  atualizarTextoRemover();
+}
+
+// sem nada marcado: "Esvaziar pedido" (tira tudo); com marcados: "Remover selecionados (N)"
+function atualizarTextoRemover() {
+  const n = selecionados.size;
+  $("#esvaziar").textContent = n ? `Remover selecionados (${n})` : "Esvaziar pedido";
+  $("#confirmarTexto").textContent = n
+    ? `Tirar ${n === 1 ? "o produto selecionado" : `os ${n} produtos selecionados`} do pedido?`
+    : "Tirar todos os produtos do pedido?";
+  $("#esvaziarSim").textContent = n ? "Sim, remover" : "Sim, esvaziar";
 }
 
 function finalizar() {
@@ -437,12 +519,33 @@ function finalizar() {
   mostrarAviso("Pedido enviado para o WhatsApp!");
 }
 
+// "Esvaziar pedido" pergunta antes, dentro da própria sacola
+// (a caixinha padrão do navegador mostrava "localhost:8080 diz..." / o endereço do site)
+function perguntarEsvaziar(mostrar) {
+  $("#confirmarEsvaziar").hidden = !mostrar;
+  $("#esvaziar").hidden = mostrar || !sacola.length;
+  if (mostrar) $("#esvaziarNao").focus();
+}
 function esvaziarSacola() {
-  if (!sacola.length || !confirm("Tirar todos os produtos do pedido?")) return;
-  sacola = [];
+  const n = selecionados.size;
+  sacola = n ? sacola.filter((i) => !selecionados.has(i.id)) : [];
+  selecionados.clear();
+  $("#confirmarEsvaziar").hidden = true;
   salvarSacola();
   atualizarSacola();
+  mostrarAviso(n ? `${n === 1 ? "Produto removido" : `${n} produtos removidos`} do pedido` : "Pedido esvaziado");
+  (sacola.length ? $("#esvaziar") : $("#fecharSacola")).focus();
 }
+
+// marcar/desmarcar um produto na sacola
+$("#sacolaItens").addEventListener("change", (e) => {
+  const caixa = e.target.closest("[data-selecionar]");
+  if (!caixa) return;
+  const id = Number(caixa.dataset.selecionar);
+  if (caixa.checked) selecionados.add(id); else selecionados.delete(id);
+  caixa.closest(".sacola-item").classList.toggle("marcado", caixa.checked);
+  atualizarTextoRemover();
+});
 
 let focoAntesSacola = null;
 function abrirSacola() {
@@ -457,6 +560,7 @@ function abrirSacola() {
 function fecharSacola() {
   if (!document.body.classList.contains("sacola-aberta")) return;
   document.body.classList.remove("sacola-aberta");
+  perguntarEsvaziar(false);
   $("#sacola").setAttribute("inert", "");
   if (focoAntesSacola) focoAntesSacola.focus();
 }
@@ -635,7 +739,9 @@ $("#fecharSacola").addEventListener("click", fecharSacola);
 $("#continuar").addEventListener("click", fecharSacola);
 $("#sacolaFundo").addEventListener("click", fecharSacola);
 $("#finalizar").addEventListener("click", finalizar);
-$("#esvaziar").addEventListener("click", esvaziarSacola);
+$("#esvaziar").addEventListener("click", () => perguntarEsvaziar(true));
+$("#esvaziarNao").addEventListener("click", () => { perguntarEsvaziar(false); $("#esvaziar").focus(); });
+$("#esvaziarSim").addEventListener("click", esvaziarSacola);
 try {
   $("#nomeCliente").value = localStorage.getItem("anab-nome") || "";
   $("#enderecoCliente").value = localStorage.getItem("anab-endereco") || "";

@@ -22,7 +22,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <!-- a foto do 1º banner é a maior coisa da tela: começa a baixar já, antes do JavaScript -->
-  <link rel="preload" as="image" href="imagens/banners/asad-black.png" fetchpriority="high">
+  <link rel="preload" as="image" href="imagens/banners/asad-black.webp" fetchpriority="high">
 </head>
 <body>
   <noscript>
@@ -211,6 +211,13 @@
     <div class="sacola-itens" id="sacolaItens"></div>
     <div class="sacola-rodape">
       <button class="sacola-esvaziar" id="esvaziar" hidden>Esvaziar pedido</button>
+      <div class="sacola-confirmar" id="confirmarEsvaziar" role="group" aria-labelledby="confirmarTexto" hidden>
+        <span id="confirmarTexto">Tirar todos os produtos do pedido?</span>
+        <div>
+          <button class="btn btn-contorno btn-pequeno" id="esvaziarNao">Cancelar</button>
+          <button class="btn btn-perigo btn-pequeno" id="esvaziarSim">Sim, esvaziar</button>
+        </div>
+      </div>
       <p class="sacola-info">Nada é pago pelo site. Pagamento e entrega são combinados no WhatsApp.</p>
       <div class="sacola-total"><span>Total estimado</span><strong id="sacolaTotal">R$ 0,00</strong></div>
       <label class="sacola-campo">Seu nome
