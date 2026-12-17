@@ -154,10 +154,10 @@ ul { list-style: none; }
    BANNER GRANDE
    ============================================================ */
 .banner-full { position: relative; overflow: hidden; background: var(--preto); }
-.banner-slide { display: none; position: relative; min-height: 440px; color: #fff; background: radial-gradient(circle at 78% 50%, rgba(217,169,154,.30) 0%, rgba(217,169,154,0) 55%), var(--preto); }
+.banner-slide { display: none; position: relative; min-height: 520px; color: #fff; background: radial-gradient(circle at 78% 50%, rgba(217,169,154,.30) 0%, rgba(217,169,154,0) 55%), var(--preto); }
 .banner-slide.ativo { display: block; animation: aparecer .6s ease; }
 @keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
-.banner-conteudo { position: relative; display: grid; grid-template-columns: 1fr minmax(0, 340px); align-items: center; gap: 40px; min-height: 440px; padding-top: 40px; padding-bottom: 56px; }
+.banner-conteudo { position: relative; display: grid; grid-template-columns: 1fr minmax(0, 340px); align-items: center; gap: 40px; min-height: 520px; padding-top: 40px; padding-bottom: 56px; }
 /* foto do perfume inteira (sem cortar nem esticar), num quadro branco */
 .banner-foto { order: 2; position: relative; display: block; width: 100%; aspect-ratio: 1; }
 /* Perfume em 3D: balança em perspectiva, com brilho passando e sombra no chão. Dá para girar arrastando. */
@@ -174,6 +174,15 @@ ul { list-style: none; }
 @keyframes perfBrilho { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
 @keyframes perfSombra { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.85); opacity: .7; } }
 @media (prefers-reduced-motion: reduce) { .perf3d .p, .perf3d .p::after, .perf3d .sh { animation: none; } }
+/* Banner com animação (Asad borrifando e formando o logo): a animação ocupa o banner todo e a frase fica embaixo */
+/* mesma altura dos outros banners (a página não "pula" quando o banner troca): a animação pega o espaço que sobra da frase */
+.banner-slide-anim { background: #0b0806; }
+.banner-slide-anim.ativo { display: flex; flex-direction: column; }
+.banner-anim { position: relative; display: block; flex: 1 1 0; min-height: 0; cursor: pointer; }
+.banner-anim canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%;
+  -webkit-mask: linear-gradient(#000 82%, transparent); mask: linear-gradient(#000 82%, transparent); }
+.banner-texto-anim { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 28px; text-align: center; padding-top: 6px; padding-bottom: 50px; }
+.banner-frase { font-family: var(--fonte-titulo); font-size: clamp(24px, 2.5vw, 34px); line-height: 1.15; font-weight: 600; color: #fff; text-wrap: balance; }
 .banner-texto { max-width: 680px; }
 .banner-titulo { font-family: var(--fonte-titulo); font-size: clamp(38px, 5.5vw, 62px); line-height: 1.05; font-weight: 600; margin-bottom: 14px; text-wrap: balance; }
 @media (min-width: 641px) and (max-width: 1400px) { .banner-conteudo { padding-left: 76px; padding-right: 76px; } }
@@ -393,7 +402,7 @@ ul { list-style: none; }
   .grade { grid-template-columns: repeat(3, 1fr); }
   .mini-banners { grid-template-columns: repeat(2, 1fr); }
   .rodape-colunas { grid-template-columns: repeat(2, 1fr); }
-  .banner-slide, .banner-conteudo { min-height: 380px; }
+  .banner-slide, .banner-conteudo { min-height: 440px; }
   .banner-conteudo { grid-template-columns: 1fr minmax(0, 280px); gap: 28px; }
 }
 
@@ -403,6 +412,8 @@ ul { list-style: none; }
   html { scroll-padding-top: 10px; }
   .banner-slide, .banner-conteudo { min-height: 300px; }
   .banner-conteudo { padding-top: 24px; padding-bottom: 40px; grid-template-columns: 1fr 220px; }
+  .banner-texto-anim { padding-bottom: 38px; }
+  .banner-frase { font-size: 22px; }
   .logo img { height: 48px; }
   .header-topo-inner { padding-top: 6px; padding-bottom: 6px; }
   .modal-conteudo { grid-template-columns: 1fr 1.2fr; }
@@ -442,6 +453,9 @@ ul { list-style: none; }
   .banner-conteudo { grid-template-columns: 1fr; gap: 18px; padding-top: 20px; padding-bottom: 44px; }
   .banner-foto { order: 0; width: 230px; justify-self: center; }
   .banner-texto p { font-size: 14px; margin-bottom: 18px; }
+  .banner-anim { flex: none; aspect-ratio: 1 / 0.86; }
+  .banner-texto-anim { flex-direction: column; gap: 14px; padding-top: 0; padding-bottom: 44px; }
+  .banner-frase { font-size: 23px; }
   .banner-seta { display: none; }
 
   .vitrine { padding-top: 30px; }

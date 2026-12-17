@@ -97,9 +97,41 @@ function montarRegua() {
 // ---------- Banner grande ----------
 let bannerAtual = 0;
 let timerBanner;
+const animacoes = new Map(); // slide -> animação do canvas
+let bannerNaTela = true;
+
+// liga só a animação do slide que está aparecendo (e só se o banner estiver na tela e a aba aberta)
+function tocarAnimacoes() {
+  animacoes.forEach((anim, slide) => {
+    if (bannerNaTela && !document.hidden && slide.classList.contains("ativo")) anim.comecar(); else anim.parar();
+  });
+}
+function vigiarAnimacao() {
+  if (!animacoes.size) return;
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting === bannerNaTela) return;
+      bannerNaTela = e.isIntersecting;
+      tocarAnimacoes();
+    }).observe($(".banner-full"));
+  }
+  // trocou de aba: para; voltou: recomeça do borrifo (se o banner estiver na tela)
+  document.addEventListener("visibilitychange", tocarAnimacoes);
+  tocarAnimacoes();
+}
 
 function montarBanners() {
-  $("#bannerSlides").innerHTML = BANNERS.map((b, i) => `
+  $("#bannerSlides").innerHTML = BANNERS.map((b, i) => b.animacao ? `
+    <a href="#vitrine" class="banner-slide banner-slide-anim ${i === 0 ? "ativo" : ""}" data-cat="${esc(b.categoria || "todos")}">
+      <span class="banner-anim"${b.produto ? ` data-espiar="${Number(b.produto)}"` : ""}>
+        <canvas width="1200" height="460" role="img" aria-label="Perfume Asad borrifando e formando o logo da Ana B Multimarcas"></canvas>
+      </span>
+      <div class="container banner-texto-anim">
+        ${i === 0 ? `<h1 class="sr-only">Ana B Multimarcas - Perfumes árabes em Barreirinhas e Paulino Neves</h1>` : ""}
+        <p class="banner-frase">${esc(b.texto)}</p>
+        <span class="btn btn-principal">${esc(b.botao)} ${icone("seta")}</span>
+      </div>
+    </a>` : `
     <a href="#vitrine" class="banner-slide ${i === 0 ? "ativo" : ""}" data-cat="${esc(b.categoria || "todos")}">
       <div class="container banner-conteudo">
         <span class="banner-foto perf3d"${b.produto ? ` data-espiar="${Number(b.produto)}"` : ""}>
@@ -107,8 +139,10 @@ function montarBanners() {
         </span>
         <div class="banner-texto">
           ${b.tag ? `<span class="banner-tag">${esc(b.tag)}</span>` : ""}
-          ${i === 0 ? `<h1>${esc(b.titulo)}</h1>` : `<h2 class="banner-titulo">${esc(b.titulo)}</h2>`}
-          <p>${esc(b.texto)}</p>
+          ${b.titulo
+            ? (i === 0 ? `<h1>${esc(b.titulo)}</h1>` : `<h2 class="banner-titulo">${esc(b.titulo)}</h2>`)
+            : (i === 0 ? `<h1 class="sr-only">Ana B Multimarcas - Perfumes árabes em Barreirinhas e Paulino Neves</h1>` : "")}
+          <p${b.titulo ? "" : ' class="banner-frase"'}>${esc(b.texto)}</p>
           <span class="btn btn-principal">${esc(b.botao)} ${icone("seta")}</span>
         </div>
       </div>
@@ -117,6 +151,13 @@ function montarBanners() {
   // (endereço completo: um caminho relativo numa variável seria lido a partir da pasta css/)
   $$("#bannerSlides .perf3d .p").forEach((p) =>
     p.style.setProperty("--img", `url("${new URL(p.dataset.img, document.baseURI).href}")`));
+  // banner com animação (Asad borrifando e formando o logo)
+  const slides = $$("#bannerSlides .banner-slide");
+  slides.forEach((slide, i) => {
+    const cv = slide.querySelector(".banner-anim canvas"); // a animação ocupa o banner todo
+    if (cv && typeof animacaoLogo === "function") animacoes.set(slide, animacaoLogo(cv, BANNERS[i].imagem, BANNERS[i].logo));
+  });
+  vigiarAnimacao();
   $("#bannerPontos").innerHTML = BANNERS.map((_, i) =>
     `<button class="${i === 0 ? "ativo" : ""}" data-banner="${i}" aria-label="Banner ${i + 1}"${i === 0 ? ' aria-current="true"' : ""}></button>`).join("");
   reiniciarBanner();
@@ -126,6 +167,7 @@ function irParaBanner(n) {
   const slides = $$(".banner-slide");
   bannerAtual = (n + slides.length) % slides.length;
   slides.forEach((s, i) => s.classList.toggle("ativo", i === bannerAtual));
+  tocarAnimacoes();
   $$("#bannerPontos button").forEach((p, i) => {
     p.classList.toggle("ativo", i === bannerAtual);
     if (i === bannerAtual) p.setAttribute("aria-current", "true"); else p.removeAttribute("aria-current");
@@ -136,7 +178,8 @@ function irParaBanner(n) {
 function reiniciarBanner() {
   clearInterval(timerBanner);
   if (bannerPausado || BANNERS.length < 2) return;
-  timerBanner = setInterval(() => irParaBanner(bannerAtual + 1), 6000);
+  // o banner da animação fica o tempo dela inteira (8 s); os outros, 6 s
+  timerBanner = setInterval(() => irParaBanner(bannerAtual + 1), (BANNERS[bannerAtual] && BANNERS[bannerAtual].tempo) || 6000);
 }
 
 let bannerPausado = false;

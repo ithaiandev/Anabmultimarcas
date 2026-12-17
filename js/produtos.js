@@ -21,10 +21,13 @@ const LOJA = {
 //  BANNER GRANDE (carrossel do topo)
 //  imagem: foto do perfume sem fundo (WEBP), aparece à direita girando em 3D
 //  produto: id do perfume da foto — tocar na foto abre esse perfume
+//  titulo: pode ficar vazio ("") — aí o texto aparece maior, no lugar do título
+//  animacao: true = no lugar da foto, o perfume borrifa e forma o logo (js/banner-logo.js); tempo: quanto fica na tela (ms)
 //  categoria: o botão e o resto do banner mostram essa categoria (vazio = todos)
 // ============================================================
 const BANNERS = [
-  { tag: "", titulo: "Seu cheiro é sua marca!", texto: "Os melhores perfumes árabes, de Barreirinhas e Paulino Neves para você.", botao: "Ver perfumes", categoria: "", imagem: "imagens/banners/asad-black.webp", produto: 22 },
+  { tag: "", titulo: "", texto: "Os melhores perfumes árabes, de Barreirinhas e Paulino Neves para você.", botao: "Ver perfumes", categoria: "", imagem: "imagens/banners/asad-black.webp", produto: 22,
+    animacao: true, logo: "imagens/banners/anab-logo.webp", tempo: 8000 },
   { tag: "Para ela", titulo: "Fragrâncias doces e marcantes", texto: "Alta fixação para quem gosta de ser lembrada.", botao: "Ver femininos", categoria: "feminino", imagem: "imagens/banners/emaan.webp", produto: 1 },
   { tag: "Destaque", titulo: "Ameerati Gold", texto: "Doce, elegante e marcante — da Al Wataniah.", botao: "Ver femininos", categoria: "feminino", imagem: "imagens/banners/ameerati.webp", produto: 3 }
 ];
